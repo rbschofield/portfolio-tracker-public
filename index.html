@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Portfolio Tracker</title>
+    <meta
+      name="description"
+      content="Personal mobile-first investment and weighted average cost basis tracker."
+    />
+
+    <!-- PWA & iOS Add to Home Screen -->
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Portfolio" />
+    <meta name="theme-color" content="#0b0f17" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)" />
+
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="brand-group">
+          <h1 class="app-title">Portfolio</h1>
+          <button
+            id="mode-badge"
+            type="button"
+            class="mode-badge"
+            title="Configure GitHub sync settings"
+          >
+            Local Demo
+          </button>
+        </div>
+
+        <div class="header-actions">
+          <button
+            id="refresh-btn"
+            type="button"
+            class="icon-btn"
+            aria-label="Refresh Prices"
+            title="Refresh Prices"
+          >
+            <svg
+              class="icon-svg refresh-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+            <span class="btn-label-desktop">Refresh Prices</span>
+          </button>
+
+          <button
+            id="settings-btn"
+            type="button"
+            class="icon-btn"
+            aria-label="Settings"
+            title="GitHub Sync Settings"
+          >
+            <svg
+              class="icon-svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+              />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="app-main">
+        <!-- Top Summary Card -->
+        <section class="summary-card" aria-label="Portfolio Summary">
+          <div class="summary-hero">
+            <span class="summary-label">Total Portfolio Value</span>
+            <div id="total-value" class="summary-value tabular">—</div>
+          </div>
+
+          <div class="summary-grid">
+            <div class="summary-stat">
+              <span class="stat-label">Total Cost Basis</span>
+              <span id="total-cost" class="stat-value tabular">—</span>
+            </div>
+            <div class="summary-stat summary-stat-right">
+              <span class="stat-label">Unrealized Gain / Loss</span>
+              <div class="gain-group">
+                <span id="total-gain" class="stat-value tabular">—</span>
+                <span id="total-gain-pct" class="gain-pct tabular"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="summary-footer">
+            <span id="prices-updated" class="updated-timestamp">
+              Prices last updated: —
+            </span>
+            <span id="unpriced-note" class="unpriced-note" hidden></span>
+          </div>
+        </section>
+
+        <!-- Primary CTA -->
+        <div class="action-bar">
+          <button id="open-trade-btn" type="button" class="primary-btn">
+            <svg
+              class="icon-svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Add Trade
+          </button>
+        </div>
+
+        <!-- Active Holdings -->
+        <section class="section" aria-label="Active Holdings">
+          <div class="section-header">
+            <h2 class="section-title">Holdings</h2>
+            <span id="holdings-count" class="count-pill tabular">0</span>
+          </div>
+          <div id="holdings-list" class="holdings-list" role="list"></div>
+        </section>
+
+        <!-- Collapsible Transaction History -->
+        <section class="section" aria-label="Transaction History">
+          <details id="history-details" class="history-accordion">
+            <summary class="history-summary">
+              <div class="history-summary-left">
+                <h2 class="section-title">Transaction History</h2>
+                <span id="history-count" class="count-pill tabular">0</span>
+              </div>
+              <svg
+                class="chevron-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </summary>
+            <div id="history-list" class="history-list"></div>
+          </details>
+        </section>
+      </main>
+    </div>
+
+    <!-- Trade Entry Modal -->
+    <div id="trade-modal" class="modal-backdrop" hidden>
+      <div
+        class="modal-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="trade-modal-title"
+      >
+        <div class="modal-header">
+          <h2 id="trade-modal-title" class="modal-title">Add Trade</h2>
+          <button
+            type="button"
+            class="close-btn"
+            data-close-modal="trade-modal"
+            aria-label="Close Add Trade"
+          >
+            &times;
+          </button>
+        </div>
+
+        <form id="trade-form" class="modal-form" novalidate>
+          <!-- BUY / SELL Segmented Toggle -->
+          <div class="segmented-control" role="radiogroup" aria-label="Trade Type">
+            <label class="segment">
+              <input type="radio" name="type" value="BUY" checked />
+              <span class="segment-label segment-buy">BUY</span>
+            </label>
+            <label class="segment">
+              <input type="radio" name="type" value="SELL" />
+              <span class="segment-label segment-sell">SELL</span>
+            </label>
+          </div>
+
+          <!-- Quick-pick held symbols when selling -->
+          <div id="sell-symbol-chips" class="symbol-chips" hidden></div>
+
+          <div class="form-field">
+            <label for="trade-symbol">Symbol</label>
+            <input
+              id="trade-symbol"
+              name="symbol"
+              type="text"
+              placeholder="e.g. AAPL, VOO, BTC-USD"
+              autocapitalize="characters"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              required
+            />
+            <span id="held-shares-hint" class="field-hint" hidden></span>
+          </div>
+
+          <div class="form-field">
+            <label for="trade-date">Date</label>
+            <input id="trade-date" name="date" type="date" required />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="trade-quantity">Quantity</label>
+              <input
+                id="trade-quantity"
+                name="quantity"
+                type="number"
+                inputmode="decimal"
+                step="any"
+                min="0"
+                placeholder="0.00"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="trade-price">Price / Unit (USD)</label>
+              <input
+                id="trade-price"
+                name="price"
+                type="number"
+                inputmode="decimal"
+                step="any"
+                min="0"
+                placeholder="0.00"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="trade-preview">
+            <span>Estimated Total</span>
+            <strong id="trade-total-preview" class="tabular">$0.00</strong>
+          </div>
+
+          <div id="trade-error" class="form-error" role="alert" hidden></div>
+
+          <button id="trade-submit-btn" type="submit" class="primary-btn">
+            Save BUY Trade
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-backdrop" hidden>
+      <div
+        class="modal-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-modal-title"
+      >
+        <div class="modal-header">
+          <h2 id="settings-modal-title" class="modal-title">GitHub Sync Settings</h2>
+          <button
+            type="button"
+            class="close-btn"
+            data-close-modal="settings-modal"
+            aria-label="Close Settings"
+          >
+            &times;
+          </button>
+        </div>
+
+        <form id="settings-form" class="modal-form" novalidate>
+          <p class="settings-intro">
+            Connect your private GitHub repository to commit trades directly to
+            <code>data/transactions.json</code> and trigger automated price updates.
+            Leave blank to use <strong>Local Demo Mode</strong> stored on this device.
+          </p>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="gh-owner">GitHub Owner</label>
+              <input
+                id="gh-owner"
+                name="owner"
+                type="text"
+                placeholder="username"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="none"
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="gh-repo">Repository</label>
+              <input
+                id="gh-repo"
+                name="repo"
+                type="text"
+                placeholder="portfolio-tracker"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="none"
+              />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="gh-branch">Branch</label>
+            <input
+              id="gh-branch"
+              name="branch"
+              type="text"
+              placeholder="main"
+              value="main"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="gh-token">Fine-Grained Personal Access Token (PAT)</label>
+            <input
+              id="gh-token"
+              name="token"
+              type="password"
+              placeholder="github_pat_..."
+              autocomplete="off"
+            />
+            <span class="field-hint">
+              Stored only in this browser's <code>localStorage</code>. Scope to this repo
+              with <strong>Contents (Read &amp; Write)</strong> and
+              <strong>Actions (Read &amp; Write)</strong>.
+            </span>
+          </div>
+
+          <div id="settings-error" class="form-error" role="alert" hidden></div>
+
+          <div class="settings-actions">
+            <button id="settings-save-btn" type="submit" class="primary-btn">
+              Save &amp; Sync GitHub
+            </button>
+            <button
+              id="settings-disconnect-btn"
+              type="button"
+              class="secondary-btn"
+              hidden
+            >
+              Switch to Local Demo Mode
+            </button>
+            <button id="reset-demo-btn" type="button" class="secondary-btn">
+              Reset Demo Sample Trades
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

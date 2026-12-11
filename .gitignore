@@ -1,0 +1,16 @@
+# Dependencies & builds
+node_modules/
+dist/
+.vite/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# macOS & editor files
+.DS_Store
+*.swp
+.env
+.env.local

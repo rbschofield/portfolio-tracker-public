@@ -1,0 +1,26 @@
+[
+  {
+    "id": "tx-20260315-aapl",
+    "symbol": "AAPL",
+    "type": "BUY",
+    "date": "2026-03-15",
+    "quantity": 10,
+    "price": 215.5
+  },
+  {
+    "id": "tx-20260502-voo",
+    "symbol": "VOO",
+    "type": "BUY",
+    "date": "2026-05-02",
+    "quantity": 12.5,
+    "price": 518.4
+  },
+  {
+    "id": "tx-20260820-btc",
+    "symbol": "BTC-USD",
+    "type": "BUY",
+    "date": "2026-08-20",
+    "quantity": 0.085,
+    "price": 64200
+  }
+]
